@@ -18,13 +18,20 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Create minimal Android project
+      - name: Prepare Android SDK & Project
         run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+
+          yes | sdkmanager --sdk_root=$ANDROID_HOME "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
           mkdir -p app/src/main/java/io/github/algharabi/webview
           mkdir -p app/src/main/res/values
+
+          cat << 'EOF' > local.properties
+          sdk.dir=/usr/local/lib/android/sdk
+          EOF
 
           cat << 'EOF' > settings.gradle
           rootProject.name = "AlgharabiStore"
